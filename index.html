@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced To-Do App</title>
+
+<style>
+
+/* GLOBAL */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  transition:0.3s;
+}
+
+body{
+  font-family:Arial;
+  color:#000;
+  overflow-x:hidden;
+}
+
+/* 🌈 ANIMATED BACKGROUND */
+body::before{
+  content:"";
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  z-index:-1;
+  background:linear-gradient(120deg, #ff4b1f, #1fddff, #00c853, #ffffff);
+  background-size:400% 400%;
+  animation:elementFlow 12s infinite ease-in-out;
+}
+
+@keyframes elementFlow{
+  0%{background-position:0% 50%;}
+  25%{background-position:50% 0%;}
+  50%{background-position:100% 50%;}
+  75%{background-position:50% 100%;}
+  100%{background-position:0% 50%;}
+}
+
+/* NAVBAR */
+.navbar{
+  background:rgba(255,255,255,0.8);
+  padding:15px 30px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  backdrop-filter:blur(10px);
+}
+
+.navbar h1{
+  color:black;
+}
+
+.nav-links{
+  list-style:none;
+  display:flex;
+  gap:20px;
+}
+
+.nav-links a{
+  color:black;
+  text-decoration:none;
+  cursor:pointer;
+  font-size:18px;
+}
+
+/* PAGES */
+.page{
+  display:none;
+  padding:40px;
+}
+
+.active{
+  display:block;
+}
+
+/* BOX */
+.todo-box{
+  background:rgba(255,255,255,0.85);
+  width:450px;
+  padding:20px;
+  border-radius:10px;
+  margin-top:20px;
+  box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+/* INPUTS */
+input{
+  padding:10px;
+  margin:5px;
+  border-radius:5px;
+  border:1px solid #ccc;
+}
+
+/* BUTTONS */
+button{
+  padding:10px;
+  border:none;
+  border-radius:5px;
+  color:white;
+  cursor:pointer;
+}
+
+.add-btn{background:#333;}
+.complete{background:green;}
+.delete{background:red;}
+
+/* TASKS */
+ul{
+  list-style:none;
+  margin-top:20px;
+}
+
+li{
+  background:rgba(255,255,255,0.9);
+  padding:12px;
+  margin:10px 0;
+  border-radius:5px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.done{
+  text-decoration:line-through;
+  color:gray;
+}
+
+.task-info{
+  display:flex;
+  flex-direction:column;
+}
+
+.time{
+  font-size:14px;
+  color:#555;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+
+  <h1>📝 To-Do App</h1>
+
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')">Home</a></li>
+    <li><a onclick="showPage('tasks')">Tasks</a></li>
+    <li><a onclick="showPage('completed')">Completed</a></li>
+    <li><a onclick="showPage('uncompleted')">Uncompleted</a></li>
+  </ul>
+
+</div>
+
+<!-- HOME (UPDATED DESCRIPTION ONLY) -->
+<div id="home" class="page active">
+
+  <h2>🏠 Home</h2>
+
+  <div class="todo-box">
+
+    <h3>📌 What This Website Does</h3>
+
+    <p>
+      This is a simple but powerful To-Do List application designed to help you stay organized every day.
+      You can add tasks, set a time for each task, mark them as completed, or delete them when finished.
+    </p>
+
+    <br>
+
+    <h3>⚡ Main Features</h3>
+
+    <ul style="margin-left:20px;">
+      <li>📋 Add tasks with a specific time</li>
+      <li>✅ Mark tasks as completed</li>
+      <li>❌ Remove tasks anytime</li>
+      <li>📊 Separate completed and uncompleted tasks</li>
+      <li>🌈 Smooth animated background for a modern look</li>
+    </ul>
+
+    <br>
+
+    <p>
+      👉 Go to the <b>Tasks</b> section to start managing your day!
+    </p>
+
+  </div>
+
+</div>
+
+<!-- TASKS -->
+<div id="tasks" class="page">
+
+  <h2>📋 Tasks</h2>
+
+  <div class="todo-box">
+
+    <input type="text" id="taskInput" placeholder="Enter task">
+    <input type="time" id="taskTime">
+
+    <button class="add-btn" onclick="addTask()">Add Task</button>
+
+    <ul id="taskList"></ul>
+
+  </div>
+
+</div>
+
+<!-- COMPLETED -->
+<div id="completed" class="page">
+  <h2>✅ Completed Tasks</h2>
+  <ul id="completedList"></ul>
+</div>
+
+<!-- UNCOMPLETED -->
+<div id="uncompleted" class="page">
+  <h2>❌ Uncompleted Tasks</h2>
+  <ul id="uncompletedList"></ul>
+</div>
+
+<script>
+
+function showPage(id){
+  document.querySelectorAll(".page")
+  .forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function addTask(){
+
+  let taskInput = document.getElementById("taskInput");
+  let taskTime = document.getElementById("taskTime");
+
+  let text = taskInput.value;
+  let time = taskTime.value;
+
+  if(!text || !time) return;
+
+  let li = document.createElement("li");
+
+  li.innerHTML = `
+    <div class="task-info">
+      <span>${text}</span>
+      <small>⏰ ${time}</small>
+    </div>
+
+    <div>
+      <button class="complete" onclick="completeTask(this)">✓</button>
+      <button class="delete" onclick="deleteTask(this)">X</button>
+    </div>
+  `;
+
+  taskList.appendChild(li);
+
+  taskInput.value="";
+  taskTime.value="";
+  updateUncompleted();
+}
+
+function deleteTask(btn){
+  btn.parentElement.parentElement.remove();
+  updateUncompleted();
+}
+
+function completeTask(btn){
+  let li = btn.parentElement.parentElement;
+  let text = li.querySelector("span");
+  text.classList.toggle("done");
+
+  if(text.classList.contains("done")){
+    completedList.appendChild(li);
+  }else{
+    taskList.appendChild(li);
+  }
+
+  updateUncompleted();
+}
+
+function updateUncompleted(){
+
+  let list = document.getElementById("uncompletedList");
+  list.innerHTML = "";
+
+  document.querySelectorAll("#taskList li")
+  .forEach(li=>{
+    list.appendChild(li.cloneNode(true));
+  });
+}
+
+</script>
+
+</body>
+</html>
